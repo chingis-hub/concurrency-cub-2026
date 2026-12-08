@@ -13,11 +13,32 @@ class MSQueue<E> : Queue<E> {
     }
 
     override fun enqueue(element: E) {
-        TODO("Implement me!")
+        val newNode = Node(element)
+        while (true) {
+            val curTail = tail.get()
+            if (curTail.next.compareAndSet(null, newNode)) {
+                tail.compareAndSet(curTail, newNode)
+                return
+            } else {
+                tail.compareAndSet(curTail, curTail.next.get()!!)
+            }
+        }
     }
 
     override fun dequeue(): E? {
-        TODO("Implement me!")
+        while (true) {
+            val curHead = head.get()
+            val curHeadNext = curHead.next.get() ?: return null
+            val curTail = tail.get()
+            if (curTail === curHead) {
+                tail.compareAndSet(curTail, curHeadNext)
+            }
+            if (head.compareAndSet(curHead, curHeadNext)) {
+                val element = curHeadNext.element
+                curHeadNext.element = null
+                return element
+            }
+        }
     }
 
     // FOR TEST PURPOSE, DO NOT CHANGE IT.
